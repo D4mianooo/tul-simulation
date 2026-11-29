@@ -12,6 +12,9 @@ namespace Simulation
 
         // 1. Impaktor
         public double massKg;
+        public double entryEnergyJ;         // przed wejœciem w atmosferê (v0)
+        public double entryEnergyMt;
+        // Energia uderzenia przy powierzchni (v_f) - z niej licz¹ siê kula ognia, fala, sejsmika i ofiary.
         public double energyJ;
         public double energyKt;
         public double energyMt;
@@ -42,17 +45,21 @@ namespace Simulation
         {
             var r = new ImpactResults { input = p };
 
-            // 1. m, E, E_kt
+            // 1. m, E przed wejœciem
             r.massKg = ImpactMath.Mass(p);
-            r.energyJ = ImpactMath.Energy(p);
-            r.energyKt = ImpactMath.ToKilotons(r.energyJ);
-            r.energyMt = ImpactMath.ToMegatons(r.energyJ);
+            r.entryEnergyJ = ImpactMath.Energy(p);
+            r.entryEnergyMt = ImpactMath.ToMegatons(r.entryEnergyJ);
 
             // 2. z_br i decyzja; v_f
             r.strengthPa = ImpactMath.Strength(p.impactorDensity);
             r.breakupAltitudeM = ImpactMath.BreakupAltitude(p);
             r.breaksUpInAtmosphere = r.breakupAltitudeM > 0.0;
             r.surfaceVelocity = ImpactMath.SurfaceVelocity(p);
+
+            // energia uderzenia przy powierzchni (E, E_kt, E_Mt u¿ywane dalej)
+            r.energyJ = ImpactMath.ImpactEnergy(p, r.surfaceVelocity);
+            r.energyKt = ImpactMath.ToKilotons(r.energyJ);
+            r.energyMt = ImpactMath.ToMegatons(r.energyJ);
 
             // 3. Krater
             r.transientDiameterM = ImpactMath.TransientCraterDiameter(p, r.surfaceVelocity);
@@ -83,7 +90,8 @@ namespace Simulation
             sb.AppendLine(string.Format(ci, "Input: L0={0:F1} m, rho_i={1:F0} kg/m3, v0={2:F2} km/s, theta={3:F1} deg, rho_t={4:F0} kg/m3",
                 input.diameter, input.impactorDensity, input.velocity / 1000.0, input.angleDeg, input.targetDensity));
             sb.AppendLine(string.Format(ci, "Mass: {0:E3} kg", massKg));
-            sb.AppendLine(string.Format(ci, "Energy: {0:E3} J = {1:F1} kt = {2:F2} Mt TNT", energyJ, energyKt, energyMt));
+            sb.AppendLine(string.Format(ci, "Entry energy: {0:E3} J = {1:F2} Mt TNT", entryEnergyJ, entryEnergyMt));
+            sb.AppendLine(string.Format(ci, "Impact energy (at surface): {0:E3} J = {1:F1} kt = {2:F2} Mt TNT", energyJ, energyKt, energyMt));
             sb.AppendLine(string.Format(ci, "Strength Y_i: {0:E3} Pa", strengthPa));
             sb.AppendLine(breaksUpInAtmosphere
                 ? string.Format(ci, "Breakup altitude: {0:F0} m", breakupAltitudeM)
