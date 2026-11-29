@@ -18,8 +18,10 @@ namespace Simulation
         public const double JoulesPerKiloton = 4.184e12;
         public const double JoulesPerMegaton = 4.184e15;
 
-        public const double SimpleToComplexTransitionM = 3200.0; // próg D_tc [m]
-        public const double ComplexCraterDc = 2560.0;            // D_c [m]
+        // Collins i in. (2005): krater z³o¿ony, gdy D_tc > 2,56 km (bo 1,25 * 2,56 = 3,2 km);
+        // D_c = 3,2 km to œrednica przejœcia krater prosty/z³o¿ony, u¿ywana w równaniu 27.
+        public const double SimpleToComplexTransitionM = 2560.0; // próg D_tc [m]
+        public const double ComplexCraterDc = 3200.0;            // D_c [m]
         public const double FireballMinVelocity = 15000.0;       // [m/s]
         public const double BlastPx = 75000.0;                   // p_x [Pa]
         public const double BlastRx = 289.0;                     // r_x [m]
@@ -41,10 +43,18 @@ namespace Simulation
             return Math.PI / 6.0 * p.impactorDensity * L * L * L;
         }
 
+        /// Energia kinetyczna przed wejœciem w atmosferê (równanie 1 Collinsa).
         public static double Energy(ImpactParameters p)
         {
             double v = p.velocity;
             return 0.5 * Mass(p) * v * v;
+        }
+
+        /// Energia uderzenia przy powierzchni: E = 1/2 m v_f^2.
+        /// Collins liczy skutki uderzenia (kula ognia, fala, sejsmika) z energii w chwili uderzenia w powierzchniê.
+        public static double ImpactEnergy(ImpactParameters p, double surfaceVelocity)
+        {
+            return 0.5 * Mass(p) * surfaceVelocity * surfaceVelocity;
         }
 
         public static double ToKilotons(double energyJ) => energyJ / JoulesPerKiloton;

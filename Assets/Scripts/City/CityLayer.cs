@@ -404,20 +404,33 @@ namespace Simulation
             cube = tmp.GetComponent<MeshFilter>().sharedMesh;
             Destroy(tmp);
 
-            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
-            if (shader == null) shader = Shader.Find("Standard");
+            // Szablon z Resources: ma włączone GPU Instancing i _EMISSION, więc build zawiera
+            // potrzebne warianty shadera URP/Lit (inaczej Unity je wycina i budynki są niewidoczne).
+            Material template = Resources.Load<Material>("City/BuildingLit");
+            Shader shader = null;
+            if (template == null)
+            {
+                Debug.LogWarning("[CityLayer] Brak Resources/City/BuildingLit.mat - budynki mogą nie być widoczne w buildzie.");
+                shader = Shader.Find("Universal Render Pipeline/Lit");
+                if (shader == null) shader = Shader.Find("Standard");
+                if (shader == null)
+                {
+                    Debug.LogError("[CityLayer] Nie znaleziono shadera dla budynków.");
+                    return;
+                }
+            }
 
             for (int s = 0; s < StateCount; s++)
             {
-                var m = new Material(shader) { name = "Building " + StateNamesPl[s], enableInstancing = true };
+                var m = template != null ? new Material(template) : new Material(shader);
+                m.name = "Building " + StateNamesPl[s];
+                m.enableInstancing = true;
                 m.SetColor("_BaseColor", StateColors[s]);
                 m.color = StateColors[s];
                 m.SetFloat("_Smoothness", 0.15f);
-                if (s == (int)BuildingState.Burning)
-                {
-                    m.EnableKeyword("_EMISSION");
-                    m.SetColor("_EmissionColor", StateColors[s] * 2.5f);
-                }
+                // _EMISSION zostaje włączone na wszystkich (ten sam wariant shadera), świecą tylko płonące.
+                m.EnableKeyword("_EMISSION");
+                m.SetColor("_EmissionColor", s == (int)BuildingState.Burning ? StateColors[s] * 2.5f : Color.black);
                 materials[s] = m;
             }
         }
@@ -448,7 +461,7 @@ namespace Simulation
             for (int s = 0; s < StateCount; s++)
             {
                 var list = groups[s];
-                if (list.Count == 0) continue;
+                if (list.Count == 0 || materials[s] == null) continue;
 
                 var rp = new RenderParams(materials[s])
                 {

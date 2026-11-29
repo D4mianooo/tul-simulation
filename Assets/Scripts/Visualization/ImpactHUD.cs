@@ -409,7 +409,8 @@ namespace Simulation
             sb.AppendLine(string.Format(CI, "L0 = {0:F0} m,  ρ = {1:F0} kg/m³,  v0 = {2:F1} km/s,  θ = {3:F0}°",
                 p.diameter, p.impactorDensity, p.velocity / 1000.0, p.angleDeg));
             sb.AppendLine(string.Format(CI, "Masa: {0} kg", FormatNumber(r.massKg)));
-            sb.AppendLine(string.Format(CI, "Energia: {0} J = <b>{1} Mt TNT</b>", FormatNumber(r.energyJ), FormatNumber(r.energyMt)));
+            sb.AppendLine(string.Format(CI, "Energia przed wejściem w atmosferę: {0} J = {1} Mt TNT", FormatNumber(r.entryEnergyJ), FormatNumber(r.entryEnergyMt)));
+            sb.AppendLine(string.Format(CI, "Energia uderzenia (przy ziemi): {0} J = <b>{1} Mt TNT</b>", FormatNumber(r.energyJ), FormatNumber(r.energyMt)));
             sb.AppendLine();
             sb.AppendLine("<b><color=#4FC3F7>Atmosfera</color></b>");
             sb.AppendLine(r.breaksUpInAtmosphere
